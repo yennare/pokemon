@@ -206,16 +206,23 @@ function TakeTurnState:victory()
                     self.playerPokemon.currentExp = self.playerPokemon.currentExp + exp
 
                     -- level up if we've gone over the needed amount
-                    if self.playerPokemon.currentExp > self.playerPokemon.expToLevel then
-                        
+                    -- if self.playerPokemon.currentExp > self.playerPokemon.expToLevel then
+                     if self.playerPokemon.currentExp >= 0 then    
                         gSounds['levelup']:play()
 
                         -- set our exp to whatever the overlap is
                         self.playerPokemon.currentExp = self.playerPokemon.currentExp - self.playerPokemon.expToLevel
-                        self.playerPokemon:levelUp()
+                        -- self.playerPokemon:levelUp()
 
-                        gStateStack:push(BattleMessageState('Congratulations! Level Up!',
-                        function()
+                        local updatedHp, updatedAttack, updatedDefense, updatedSpeed = self.playerPokemon:levelUp()
+
+                        local statsMsg = 'Congratulations! Level Up!\n' ..
+                            'HP: ' .. self.playerPokemon.HP .. ' (+' .. updatedHp .. ')\n' ..
+                            'Attack: ' .. self.playerPokemon.attack .. ' (+' .. updatedAttack .. ')\n' ..
+                            'Defense: ' .. self.playerPokemon.defense .. ' (+' .. updatedDefense .. ')\n' ..
+                            'Speed: ' .. self.playerPokemon.speed .. ' (+' .. updatedSpeed .. ')'
+                        
+                        gStateStack:push(BattleMessageState(statsMsg, function()
                             self:fadeOutWhite()
                         end))
                     else
